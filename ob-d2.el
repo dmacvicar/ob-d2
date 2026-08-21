@@ -46,6 +46,7 @@
   (let* ((out-file (or (cdr (assoc :file params))
                        (error "d2 requires a \":file\" header argument")))
          (theme (cdr (assoc :theme params)))
+         (dark-theme (cdr (assoc :dark-theme params)))
          (layout (cdr (assoc :layout params)))
          (temp-file (org-babel-temp-file "d2-"))
          (d2c (or ob-d2-cli-path
@@ -53,11 +54,11 @@
                   (error "`ob-d2-cli-path' is not set and d2 is not in `exec-path'")))
          (cmd (concat (shell-quote-argument (expand-file-name d2c))
                       (when theme
-                        (concat " --theme " (if (numberp theme)
-                                                (number-to-string theme)
-                                              theme)))
+                        (format " --theme %s " theme))
+                      (when dark-theme
+                        (format " --dark-theme %s " theme))
                       (when layout
-                        (concat " --layout " layout))
+                        (format " --layout %s " layout))
                       " " (org-babel-process-file-name temp-file)
                       " " (org-babel-process-file-name out-file))))
     (unless (file-executable-p d2c)
