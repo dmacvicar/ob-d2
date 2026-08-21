@@ -45,17 +45,19 @@
 (defun org-babel-execute:d2 (body params)
   (let* ((out-file (or (cdr (assoc :file params))
                        (error "d2 requires a \":file\" header argument")))
-	     (theme (cdr (assoc :theme params)))
-	     (layout (cdr (assoc :layout params)))
+         (theme (cdr (assoc :theme params)))
+         (layout (cdr (assoc :layout params)))
          (temp-file (org-babel-temp-file "d2-"))
          (d2c (or ob-d2-cli-path
                   (executable-find "d2")
                   (error "`ob-d2-cli-path' is not set and d2 is not in `exec-path'")))
          (cmd (concat (shell-quote-argument (expand-file-name d2c))
-		              (when theme
-			            (concat " -t " theme))
-   		              (when layout
-			            (concat " -l " layout))
+                      (when theme
+                        (concat " --theme " (if (numberp theme)
+                                                (number-to-string theme)
+                                              theme)))
+                      (when layout
+                        (concat " --layout " layout))
                       " " (org-babel-process-file-name temp-file)
                       " " (org-babel-process-file-name out-file))))
     (unless (file-executable-p d2c)
